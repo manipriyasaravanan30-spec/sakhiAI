@@ -1,0 +1,21 @@
+1. Create a custom table named "Employee Asset" to store asset details assigned to employees.
+
+Solution:
+
+Navigate to System Definition Tables.
+
+Click New.
+
+Fill in:
+
+Label: Employee Asset
+
+Name: u_employee_asset (auto-generated)
+
+Check "Create module" and "Create application menu".
+
+Add columns: Asset Name (String), Asset Type (Choice: Laptop, Mobile, Monitor), Assigned To (Reference User), Purchase Date (Date).
+
+Click Submit.
+
+Result: A new custom table is created and employee asset records can be stored and managed from the application menu.

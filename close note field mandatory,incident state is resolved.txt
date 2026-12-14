@@ -1,0 +1,29 @@
+Create a UI Policy so that the Close Notes field becomes mandatory when the incident State is Resolved.
+
+Solution:
+
+Navigate to System UI UI Policies.
+
+Click New.
+
+Fill in:
+
+Table: Incident
+
+Short description: Close notes mandatory on Resolved
+
+Conditions: State is Resolved
+
+Check "Global" and "On load".
+
+Save the policy.
+
+Under UI Policy Actions, click New:
+
+Field name: Close notes
+
+Mandatory: True
+
+Submit.
+
+Result: When the State is set to Resolved, the Close Notes field becomes mandatory on the Incident form.

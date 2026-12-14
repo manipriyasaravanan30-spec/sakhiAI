@@ -1,0 +1,7 @@
+create function f4(spno in phonebook.pno%type)
+return varchar
+is
+vadd varchar(10);
+begin
+select address into vadd from phonebook where spno=pno;
+end;

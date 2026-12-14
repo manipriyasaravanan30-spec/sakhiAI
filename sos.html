@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency SOS App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: #1e1e1e;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        h1 {
+            color: #ff3b30;
+            margin-bottom: 10px;
+            font-size: 26px;
+        }
+        p.subtitle {
+            color: #aaaaaa;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        /* SOS Button Styling */
+        .sos-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff5e57, #ff1e15);
+            border: 8px solid rgba(255, 59, 48, 0.3);
+            color: white;
+            font-size: 42px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 59, 48, 0.6);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sos-btn:active {
+            transform: scale(0.92);
+        }
+        .sos-active {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.8); }
+            70% { box-shadow: 0 0 0 25px rgba(255, 59, 48, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+        }
+        /* Contact Input Section */
+        .contact-box {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .contact-box label {
+            font-size: 13px;
+            color: #cccccc;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+        input[type="tel"] {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #121212;
+            color: white;
+            font-size: 15px;
+        }
+        .save-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        /* Quick Call Buttons */
+        .quick-calls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .call-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            background: #333333;
+            border: 1px solid #444;
+        }
+        .call-btn:hover {
+            background: #444444;
+        }
+        .stop-siren {
+            background: #ff9500;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+        }
+        #status {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #4cd964;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚨 EMERGENCY SOS</h1>
+    <p class="subtitle">அவசர காலத்தில் கீழே உள்ள பட்டனை அழுத்தவும்</p>
+
+    <!-- Main SOS Button -->
+    <button id="sosBtn" class="sos-btn" onclick="triggerSOS()">SOS</button>
+
+    <!-- Emergency Contact Setup -->
+    <div class="contact-box">
+        <label for="emergencyNumber">அவசர தொடர்பு எண் (Country Code உடன் - எ.கா: 919876543210):</label>
+        <div class="input-group">
+            <input type="tel" id="emergencyNumber" placeholder="919876543210">
+            <button class="save-btn" onclick="saveContact()">Save</button>
+        </div>
+    </div>
+
+    <!-- Direct Emergency Helplines -->
+    <div class="quick-calls">
+        <a href="tel:112" class="call-btn">📞 Police (112)</a>
+        <a href="tel:108" class="call-btn">🚑 Ambulance (108)</a>
+    </div>
+
+    <!-- Stop Siren Button -->
+    <button id="stopSirenBtn" class="stop-siren" onclick="stopSiren()">🔇 Stop Alarm Siren</button>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    let audioCtx;
+    let oscillator;
+    let sirenInterval;
+
+    // Load saved contact on page load
+    window.onload = function() {
+        const savedNum = localStorage.getItem("sos_contact");
+        if (savedNum) {
+            document.getElementById("emergencyNumber").value = savedNum;
+        }
+    };
+
+    // Save Emergency Number
+    function saveContact() {
+        const num = document.getElementById("emergencyNumber").value.trim();
+        if (num) {
+            localStorage.setItem("sos_contact", num);
+            showStatus("✅ அவசர எண் சேமிக்கப்பட்டது!");
+        } else {
+            alert("தயவுசெய்து சரியான மொபைல் எண்ணை உள்ளிடவும்.");
+        }
+    }
+
+    // Play Loud Siren using Web Audio API (No external MP3 needed)
+    function startSiren() {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = 'sawtooth';
+        oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+
+        let high = true;
+        sirenInterval = setInterval(() => {
+            if (oscillator) {
+                oscillator.frequency.setValueAtTime(high ? 900 : 600, audioCtx.currentTime);
+                high = !high;
+            }
+        }, 400);
+
+        document.getElementById("stopSirenBtn").style.display = "block";
+        document.getElementById("sosBtn").classList.add("sos-active");
+    }
+
+    // Stop Siren
+    function stopSiren() {
+        if (oscillator) {
+            oscillator.stop();
+            oscillator.disconnect();
+            oscillator = null;
+        }
+        clearInterval(sirenInterval);
+        document.getElementById("stopSirenBtn").style.display = "none";
+        document.getElementById("sosBtn").classList.remove("sos-active");
+        showStatus("சைரன் நிறுத்தப்பட்டது.");
+    }
+
+    // Trigger SOS Action
+    function triggerSOS() {
+        const savedNum = localStorage.getItem("sos_contact");
+        if (!savedNum) {
+            alert("முதலில் அவசர தொடர்பு எண்ணை (Emergency Number) சேமிக்கவும்!");
+            return;
+        }
+
+        // 1. Start Alarm Siren
+        startSiren();
+        showStatus("📡 உங்கள் இருப்பிடம் (GPS) கண்டறியப்படுகிறது...");
+
+        // 2. Get GPS Location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const mapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
+
+                    const message = `🚨 *EMERGENCY SOS!* 🚨\nநான் ஆபத்தில் இருக்கிறேன், உடனடியாக உதவி தேவை!\n\nஎனது தற்போதைய இருப்பிடம் (Live Location):\n${mapsLink}`;
+                    
+                    showStatus("✅ லொகேஷன் எடுக்கப்பட்டது! WhatsApp திறக்கிறது...");
+
+                    // 3. Open WhatsApp with pre-filled emergency message
+                    const whatsappUrl = `https://wa.me/${savedNum}?text=${encodeURIComponent(message)}`;
+                    window.open(whatsappUrl, '_blank');
+                },
+                (error) => {
+                    showStatus("⚠️ GPS அனுமதி மறுக்கப்பட்டது. லொகேஷன் இல்லாமல் மெசேஜ் அனுப்பப்படுகிறது...");
+                    const fallbackMsg = `🚨 *EMERGENCY SOS!* 🚨\nநான் ஆபத்தில் இருக்கிறேன், உடனடியாக எனக்கு கால் செய்யவும்!`;
+                    window.open(`https://wa.me/${savedNum}?text=${encodeURIComponent(fallbackMsg)}`, '_blank');
+                },
+                { enableHighAccuracy: true }
+            );
+        } else {
+            alert("உங்கள் பிரவுசர் GPS வசதியை ஆதரிக்கவில்லை.");
+        }
+    }
+
+    function showStatus(text) {
+        document.getElementById("status").innerText = text;
+    }
+</script>
+
+</body>
+</html>

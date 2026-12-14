@@ -1,0 +1,27 @@
+Create a UI Policy so that the Short description field becomes read-only when the incident State is Closed.
+
+Solution:
+
+Navigate to System UI UI Policies.
+
+Click New.
+
+Fill in:
+
+Table: Incident
+
+Short description: Read-only fields on Closed
+
+Conditions: State is Closed
+
+Check "Global" and "On load".
+
+Save the policy.
+
+Under UI Policy Actions, click New:
+
+Field name: Short description
+
+Read only: True
+
+Submit.

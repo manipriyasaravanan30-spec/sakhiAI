@@ -1,0 +1,21 @@
+2. Create a custom table named "Office Visitor" to record visitor details for the front desk.
+
+Solution:
+
+Navigate to System Definition Tables.
+
+Click New.
+
+Fill in:
+
+Label: Office Visitor
+
+Name: u_office_visitor (auto-generated)
+
+Check "Create module" and "Create application menu".
+
+Add columns: Visitor Name (String), Company (String), Host (Reference → User), Visit Date (Date/Time), Purpose (Choice: Meeting, Interview, Delivery).
+
+Click Submit.
+
+Result: A custom table for visitors is created and front-desk staff can log and track visits from the application menu.
